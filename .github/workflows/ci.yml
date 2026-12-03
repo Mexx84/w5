@@ -1,4 +1,4 @@
-name: Run tests
+name: Build and test
 
 on:
   push:
@@ -7,22 +7,26 @@ on:
     branches: [ "main", "feature/optimisation" ]
 
 jobs:
-  test:
+  build:
     runs-on: ubuntu-latest
 
+    strategy:
+      matrix:
+        node-version: [18.x, 20.x, 22.x]
+
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
-      - name: Read .nvmrc
-        run: echo "NVMRC=$(cat .nvmrc)" >> $GITHUB_ENV
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v2
+      - name: Use Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
         with:
-          node-version: '${{ env.NVMRC }}'
+          node-version: ${{ matrix.node-version }}
 
       - name: Set up dependencies
         run: npm ci
 
+      - name: Build
+        run: npm run build:v5
+
       - name: Test
-        run: npm run test
+        run: npm test
